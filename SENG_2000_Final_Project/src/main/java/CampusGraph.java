@@ -27,7 +27,7 @@ public class CampusGraph {
         if (!adjList.containsKey(source)) addNode(source);
         if (!adjList.containsKey(dest)) addNode(dest);
         
-        RouteEdge edge = new RouteEdge(source, dest, cost);
+        RouteEdge edge = new RouteEdge(dest, cost);
         adjList.get(source).add(edge);
     }
 

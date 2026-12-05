@@ -2,13 +2,11 @@
  * Represents a directed, weighted transit route between two campus nodes.
  */
 public class RouteEdge {
-    private CampusNode source;
     private CampusNode destination;
     private int transitCost;
     private boolean isPassable;
 
-    public RouteEdge(CampusNode source, CampusNode destination, int transitCost) {
-        this.source = source;
+    public RouteEdge(CampusNode destination, int transitCost) {
         this.destination = destination;
         this.transitCost = transitCost;
         this.isPassable = true; // Route is open by default
