@@ -98,13 +98,17 @@ public class CampusGraph {
                                            Map<CampusNode, Integer> distances, 
                                            Map<CampusNode, CampusNode> predecessors) {
         
-        int totalCost = distances.get(target);
+        Integer wrappedCost = distances.get(target);
         
-        // If the distance is still infinity, the target is unreachable
-        if (totalCost == Integer.MAX_VALUE) {
+        // GUARD CLAUSE: If the target is not in the distances map (null), 
+        // or the distance is still infinity, the target is unreachable.
+        if (wrappedCost == null || wrappedCost == Integer.MAX_VALUE) {
             return new RoutingResult(Collections.emptyList(), -1, false);
         }
 
+        // Now it is 100% safe to auto-unbox to a primitive int
+        int totalCost = wrappedCost;
+        
         List<CampusNode> path = new ArrayList<>();
         CampusNode step = target;
         

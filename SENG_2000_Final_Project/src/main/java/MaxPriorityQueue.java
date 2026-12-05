@@ -71,8 +71,9 @@ public class MaxPriorityQueue {
     private int rightChild(int index) { return (2 * index) + 2; }
 
     private void siftUp(int index) {
-        // While not at the root and the current alert is greater than its parent
-        while (index > 0 && heap[index].compareTo(heap[parent(index)]) > 0) {
+        // While not at the root and the current alert evaluates as "less than" its parent 
+        // (which, based on Alert.compareTo, means it has a HIGHER severity)
+        while (index > 0 && heap[index].compareTo(heap[parent(index)]) < 0) {
             swap(index, parent(index));
             index = parent(index);
         }
@@ -83,12 +84,12 @@ public class MaxPriorityQueue {
         int left = leftChild(index);
         int right = rightChild(index);
 
-        // Check if left child is larger than current max
-        if (left < size && heap[left].compareTo(heap[maxIndex]) > 0) {
+        // Check if left child has a higher priority than current max
+        if (left < size && heap[left].compareTo(heap[maxIndex]) < 0) {
             maxIndex = left;
         }
-        // Check if right child is larger than current max
-        if (right < size && heap[right].compareTo(heap[maxIndex]) > 0) {
+        // Check if right child has a higher priority than current max
+        if (right < size && heap[right].compareTo(heap[maxIndex]) < 0) {
             maxIndex = right;
         }
         // If the largest is not the current index, swap and continue sifting down
