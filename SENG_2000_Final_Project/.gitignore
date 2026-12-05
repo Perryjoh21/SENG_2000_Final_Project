@@ -1,2 +1,20 @@
+# Compiled Java classes & build/test outputs
 *.class
-/bin/
+*.jar
+bin/
+out/
+target/
+build/
+test-output/
+jacoco.exec
+
+# IDE & editor metadata
+.vscode/
+.idea/
+*.iml
+
+# Logs & OS files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
