@@ -2,7 +2,7 @@ import java.util.NoSuchElementException;
 
 /**
  * A Max-Heap implementation backed by an array.
- * Ensures the Alert with the highest severity is always processed first.
+ * Ensures the Alert with the highest severity is always first.
  */
 public class MaxPriorityQueue {
     private Alert[] heap;
@@ -22,21 +22,17 @@ public class MaxPriorityQueue {
         return size;
     }
 
-    /**
-     * Inserts a new Alert into the heap and restores the max-heap property.
-     */
+    // Inserts a new Alert into the heap and restores the max-heap property
     public void offer(Alert alert) {
         if (size == heap.length) {
             resize();
         }
-        heap[size] = alert; // Place at the bottom of the tree
-        siftUp(size);       // Bubble it up to its correct position
+        heap[size] = alert; 
+        siftUp(size);       
         size++;
     }
 
-    /**
-     * Removes and returns the highest priority Alert (the root).
-     */
+    // Removes and returns the highest priority Alert (the root)
     public Alert poll() {
         if (isEmpty()) {
             throw new NoSuchElementException("Priority Queue is empty.");
@@ -45,7 +41,7 @@ public class MaxPriorityQueue {
         
         // Move the last element to the root and bubble it down
         heap[0] = heap[size - 1];
-        heap[size - 1] = null; // Clear the reference
+        heap[size - 1] = null;
         size--;
         
         if (size > 0) {
@@ -54,9 +50,7 @@ public class MaxPriorityQueue {
         return maxAlert;
     }
 
-    /**
-     * Returns the highest priority Alert without removing it.
-     */
+    // Returns the highest priority Alert
     public Alert peek() {
         if (isEmpty()) {
             throw new NoSuchElementException("Priority Queue is empty.");
@@ -64,7 +58,6 @@ public class MaxPriorityQueue {
         return heap[0];
     }
 
-    // --- Helper Methods for Heap Index Math ---
 
     private int parent(int index) { return (index - 1) / 2; }
     private int leftChild(int index) { return (2 * index) + 1; }

@@ -1,9 +1,8 @@
 import java.util.*;
 
 /**
- * Represents the hospital routing network using an adjacency list.
- * Implements both Dijkstra's Algorithm and the Bellman-Ford Algorithm to
- * navigate around blocked pathways and support comparative benchmarking.
+ * Represents the hospital routing network using an adjacency list
+ * Implements both Dijkstra's Algorithm and the Bellman-Ford Algorithm for benchmarking
  */
 public class CampusGraph {
     
@@ -14,14 +13,12 @@ public class CampusGraph {
         this.adjList = new HashMap<>();
     }
 
-    // Adds a system element (node) to the network.
+    // Adds a node
     public void addNode(CampusNode node) {
         adjList.putIfAbsent(node, new ArrayList<>());
     }
 
-    /**
-     * Creates a directional interface (edge) between two nodes with a specific transit cost.
-     */
+     // Creates an edge between two nodes with a specific transit cost    
     public void addEdge(CampusNode source, CampusNode dest, int cost) {
         if (!adjList.containsKey(source)) addNode(source);
         if (!adjList.containsKey(dest)) addNode(dest);
@@ -30,16 +27,12 @@ public class CampusGraph {
         adjList.get(source).add(edge);
     }
 
-    /**
-     * Returns the total number of vertices (V) currently in the graph.
-     */
+    // Returns the total number of vertices (V) in the graph
     public int getNodeCount() {
         return adjList.size();
     }
 
-    /**
-     * Returns the total number of directed edges (E) currently in the graph.
-     */
+    // Returns the total number of edges (E) in the graph
     public int getEdgeCount() {
         int count = 0;
         for (List<RouteEdge> edges : adjList.values()) {
@@ -49,9 +42,8 @@ public class CampusGraph {
     }
 
     /**
-     * Calculates the shortest path using Dijkstra's Algorithm.
-     * Time Complexity: O((V + E) log V) with a binary Min-Heap.
-     * Maps directly to the initialization and relaxation logic from the course slides.
+     * Calculates the shortest path using Dijkstra's Algorithm
+     * Time Complexity: O((V + E) log V) with a binary Min-Heap
      */
     public RoutingResult findShortestPath(CampusNode start, CampusNode target) {
         // Initialization: Set every distance to infinity and predecessor to null
@@ -64,7 +56,6 @@ public class CampusGraph {
             predecessors.put(node, null);
         }
         
-        // Set the start distance to 0
         distances.put(start, 0);
 
         // Min-Heap priority queue to select the unvisited vertex with the smallest tentative distance
@@ -86,18 +77,18 @@ public class CampusGraph {
             }
             visited.add(current);
 
-            // For each neighbor, calculate: current distance + edge weight
+            // For each neighbor, calculate current distance + edge weight
             for (RouteEdge edge : adjList.get(current)) {
                 CampusNode neighbor = edge.getDestination();
                 
-                // Skip inactive nodes or impassable edges (e.g., closed corridors)
+                // Skip inactive nodes or impassable edges
                 if (!edge.isPassable() || visited.contains(neighbor)) {
                     continue;
                 }
 
                 int newDistance = distances.get(current) + edge.getTransitCost();
 
-                // If this total is smaller, update the neighbor's distance and predecessor
+                // If this total is smaller update the neighbor's distance and predecessor
                 if (newDistance < distances.get(neighbor)) {
                     distances.put(neighbor, newDistance);
                     predecessors.put(neighbor, current);
@@ -110,9 +101,9 @@ public class CampusGraph {
     }
 
     /**
-     * Calculates the shortest path using the Bellman-Ford Algorithm.
+     * Calculates the shortest path using the Bellman-Ford Algorithm
      * Time Complexity: O(V * E). Relaxes all passable edges (V - 1) times and
-     * performs a V-th pass to verify no negative-weight cycles exist.
+     * performs a V-th pass to verify no negative-weight cycles exist
      */
     public RoutingResult findShortestPathBellmanFord(CampusNode start, CampusNode target) {
         // Initialization: Set every distance to infinity and predecessor to null
@@ -124,7 +115,6 @@ public class CampusGraph {
             predecessors.put(node, null);
         }
 
-        // Set the start distance to 0
         distances.put(start, 0);
 
         int vertexCount = adjList.size();
@@ -135,7 +125,7 @@ public class CampusGraph {
                 CampusNode u = entry.getKey();
                 int distU = distances.get(u);
 
-                // Skip unreachable nodes to prevent integer overflow on distU + transitCost
+                // Skip unreachable nodes to prevent integer overflow
                 if (distU == Integer.MAX_VALUE) {
                     continue;
                 }
@@ -157,7 +147,7 @@ public class CampusGraph {
             }
         }
 
-        // V-th pass: Check for negative-weight cycles
+        // V-th pass checks for negative-weight cycles
         for (Map.Entry<CampusNode, List<RouteEdge>> entry : adjList.entrySet()) {
             CampusNode u = entry.getKey();
             int distU = distances.get(u);
@@ -181,17 +171,15 @@ public class CampusGraph {
         return buildRouteResult(start, target, distances, predecessors);
     }
 
-    /**
-     * Follows predecessors backward from the target to the start to reconstruct the route.
-     */
+    //Follows predecessors backward from the target to reconstruct the route
     private RoutingResult buildRouteResult(CampusNode start, CampusNode target, 
                                            Map<CampusNode, Integer> distances, 
                                            Map<CampusNode, CampusNode> predecessors) {
         
         Integer wrappedCost = distances.get(target);
         
-        // GUARD CLAUSE: If the target is not in the distances map (null), 
-        // or the distance is still infinity, the target is unreachable.
+        // GUARD CLAUSE: If the target is not in the distances map (null)
+        // or the distance is still infinity, the target is unreachable
         if (wrappedCost == null || wrappedCost == Integer.MAX_VALUE) {
             return new RoutingResult(Collections.emptyList(), -1, false);
         }
@@ -213,11 +201,8 @@ public class CampusGraph {
         return new RoutingResult(path, totalCost, true);
     }
 
-    // --- Helper Classes ---
 
-    /**
-     * Helper class to store distance and path data for the final output.
-     */
+    //Helper class to store distance and path data for the final output
     public static class RoutingResult {
         public List<CampusNode> path;
         public int totalCost;
@@ -243,8 +228,8 @@ public class CampusGraph {
     }
 
     /**
-     * Wrapper class for the PriorityQueue to sort nodes by their distance.
-     * Implements Comparable for the Min-Heap.
+     * Wrapper class for the PriorityQueue to sort nodes by their distance
+     * Comparable for the Min-Heap
      */
     private static class NodeDistance implements Comparable<NodeDistance> {
         CampusNode node;

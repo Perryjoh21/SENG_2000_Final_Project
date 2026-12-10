@@ -2,7 +2,7 @@ import java.util.*;
 
 /**
  * Performance benchmark comparing Dijkstra's Algorithm O((V + E) log V)
- * against Bellman-Ford O(V * E) on synthetic sparse hospital campus networks.
+ * against Bellman-Ford O(V * E) on synthetic sparse hospital campus networks
  */
 public class BenchmarkRunner {
 
@@ -70,7 +70,7 @@ public class BenchmarkRunner {
 
     /**
      * Runs both algorithms several times before timing begins so Java's JIT
-     * compiler optimizes both code paths equally.
+     * compiler optimizes both code paths equally
      */
     private static void warmUpJvm() {
         Random rng = new Random(RANDOM_SEED);
@@ -86,8 +86,8 @@ public class BenchmarkRunner {
     }
 
     /**
-     * Constructs a realistic sparse directed hospital graph with guaranteed connectivity
-     * even after ~10% of interior odd-indexed nodes are deactivated to simulate outages.
+     * Constructs a sparse directed hospital graph with guaranteed connectivity
+     * even after ~10% of interior odd-indexed nodes are deactivated to simulate outages
      */
     private static CampusGraph buildSyntheticCampus(int nodeCount, List<CampusNode> outNodes, Random rng) {
         CampusGraph graph = new CampusGraph();
@@ -105,7 +105,7 @@ public class BenchmarkRunner {
             if (i + 1 < nodeCount) {
                 graph.addEdge(current, outNodes.get(i + 1), 1 + rng.nextInt(20));
             }
-            // Bypass corridor (keeps even-indexed backbone reachable when odd nodes go offline)
+            // Bypass corridor 
             if (i + 2 < nodeCount) {
                 graph.addEdge(current, outNodes.get(i + 2), 1 + rng.nextInt(20));
             }

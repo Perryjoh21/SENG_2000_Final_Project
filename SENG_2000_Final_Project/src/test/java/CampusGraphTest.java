@@ -44,8 +44,8 @@ public class CampusGraphTest {
         graph.addEdge(pharmacy, icu, 5);
         graph.addEdge(er, icu, 15);
 
-        // System Failure: Pharmacy goes offline. 
-        // Based on the RouteEdge implementation, this should invalidate the 5-cost path.
+        // System Failure: Pharmacy goes offline 
+        // Based on the RouteEdge implementation, this should invalidate the 5-cost path
         pharmacy.setActive(false);
 
         CampusGraph.RoutingResult result = graph.findShortestPath(er, icu);

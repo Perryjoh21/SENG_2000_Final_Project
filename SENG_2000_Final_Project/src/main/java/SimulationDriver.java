@@ -1,7 +1,7 @@
 /**
- * Main driver to demonstrate the Campus Healthcare Resource Network.
+ * Main driver to demonstrate the Campus Healthcare Resource Network
  * Simulates resource routing, alert triage, and dynamic path recalculation
- * using both Dijkstra's and Bellman-Ford algorithms.
+ * using both Dijkstra's and Bellman-Ford algorithms
  */
 public class SimulationDriver {
 
@@ -49,7 +49,7 @@ public class SimulationDriver {
         Alert topAlert = alertQueue.poll();
         System.out.println("Highest Priority Alert Pulled: [" + topAlert.getSeverityScore() + "] " + topAlert.getMessage());
         
-        // 6. Simulate Network Disruption based on Alert
+        // 6. Simulate event based on Alert
         System.out.println("Action: Closing Pharmacy Corridor interfaces...");
         CampusNode disconnectedPharmacy = new CampusNode("Pharmacy");
         disconnectedPharmacy.setActive(false); 

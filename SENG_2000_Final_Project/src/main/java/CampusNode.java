@@ -1,6 +1,4 @@
-/**
- * Represents a physical unit or location within the healthcare campus.
- */
+//Represents a physical unit or location within the healthcare campus
 public class CampusNode {
     private String id;
     private boolean isActive;
