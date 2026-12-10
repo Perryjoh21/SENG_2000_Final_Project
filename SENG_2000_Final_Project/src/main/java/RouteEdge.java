@@ -1,4 +1,4 @@
-// Represents an undirected weighted transit route between two campus nodes
+// Represents a directed weighted transit route between two campus nodes
 public class RouteEdge {
     private CampusNode destination;
     private int transitCost;
