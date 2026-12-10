@@ -1,6 +1,7 @@
 /**
  * Main driver to demonstrate the Campus Healthcare Resource Network.
- * Simulates resource routing, alert triage, and dynamic path recalculation.
+ * Simulates resource routing, alert triage, and dynamic path recalculation
+ * using both Dijkstra's and Bellman-Ford algorithms.
  */
 public class SimulationDriver {
 
@@ -38,8 +39,10 @@ public class SimulationDriver {
         // 4. Run Baseline Scenario
         System.out.println("\n[SCENARIO 1] Baseline Route Calculation");
         System.out.println("Request: Route crash cart from Central Supply to ICU.");
-        CampusGraph.RoutingResult baselineRoute = campusNetwork.findShortestPath(centralSupply, icu);
-        System.out.println(baselineRoute.toString());
+        CampusGraph.RoutingResult baselineDijkstra = campusNetwork.findShortestPath(centralSupply, icu);
+        CampusGraph.RoutingResult baselineBellmanFord = campusNetwork.findShortestPathBellmanFord(centralSupply, icu);
+        System.out.println("Dijkstra     -> " + baselineDijkstra.toString());
+        System.out.println("Bellman-Ford -> " + baselineBellmanFord.toString());
 
         // 5. Triage Alerts
         System.out.println("\n[SCENARIO 2] Processing Network Alerts");
@@ -48,8 +51,6 @@ public class SimulationDriver {
         
         // 6. Simulate Network Disruption based on Alert
         System.out.println("Action: Closing Pharmacy Corridor interfaces...");
-        // Rebuild the edge without the passability (In a full app, you'd fetch the edge dynamically, 
-        // but here we manually override it for the simulation)
         CampusNode disconnectedPharmacy = new CampusNode("Pharmacy");
         disconnectedPharmacy.setActive(false); 
         
@@ -65,8 +66,10 @@ public class SimulationDriver {
         // 7. Recalculate Route
         System.out.println("\n[SCENARIO 3] Dynamic Rerouting");
         System.out.println("Request: Recalculate route to ICU bypassing dead zones.");
-        CampusGraph.RoutingResult backupRoute = faultNetwork.findShortestPath(centralSupply, icu);
-        System.out.println(backupRoute.toString());
+        CampusGraph.RoutingResult backupDijkstra = faultNetwork.findShortestPath(centralSupply, icu);
+        CampusGraph.RoutingResult backupBellmanFord = faultNetwork.findShortestPathBellmanFord(centralSupply, icu);
+        System.out.println("Dijkstra     -> " + backupDijkstra.toString());
+        System.out.println("Bellman-Ford -> " + backupBellmanFord.toString());
         
         System.out.println("\nNext Alert in Queue: " + alertQueue.poll().getMessage());
     }

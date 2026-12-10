@@ -1,8 +1,9 @@
 import java.util.*;
 
 /**
- * Represents the healthcare campus routing network using an adjacency list.
- * Implements Dijkstra's Shortest Path algorithm to navigate around blocked corridors or offline units.
+ * Represents the hospital routing network using an adjacency list.
+ * Implements both Dijkstra's Algorithm and the Bellman-Ford Algorithm to
+ * navigate around blocked pathways and support comparative benchmarking.
  */
 public class CampusGraph {
     
@@ -13,9 +14,7 @@ public class CampusGraph {
         this.adjList = new HashMap<>();
     }
 
-    /**
-     * Adds a system element (node) to the network.
-     */
+    // Adds a system element (node) to the network.
     public void addNode(CampusNode node) {
         adjList.putIfAbsent(node, new ArrayList<>());
     }
@@ -32,7 +31,26 @@ public class CampusGraph {
     }
 
     /**
+     * Returns the total number of vertices (V) currently in the graph.
+     */
+    public int getNodeCount() {
+        return adjList.size();
+    }
+
+    /**
+     * Returns the total number of directed edges (E) currently in the graph.
+     */
+    public int getEdgeCount() {
+        int count = 0;
+        for (List<RouteEdge> edges : adjList.values()) {
+            count += edges.size();
+        }
+        return count;
+    }
+
+    /**
      * Calculates the shortest path using Dijkstra's Algorithm.
+     * Time Complexity: O((V + E) log V) with a binary Min-Heap.
      * Maps directly to the initialization and relaxation logic from the course slides.
      */
     public RoutingResult findShortestPath(CampusNode start, CampusNode target) {
@@ -84,6 +102,78 @@ public class CampusGraph {
                     distances.put(neighbor, newDistance);
                     predecessors.put(neighbor, current);
                     pq.offer(new NodeDistance(neighbor, newDistance));
+                }
+            }
+        }
+
+        return buildRouteResult(start, target, distances, predecessors);
+    }
+
+    /**
+     * Calculates the shortest path using the Bellman-Ford Algorithm.
+     * Time Complexity: O(V * E). Relaxes all passable edges (V - 1) times and
+     * performs a V-th pass to verify no negative-weight cycles exist.
+     */
+    public RoutingResult findShortestPathBellmanFord(CampusNode start, CampusNode target) {
+        // Initialization: Set every distance to infinity and predecessor to null
+        Map<CampusNode, Integer> distances = new HashMap<>();
+        Map<CampusNode, CampusNode> predecessors = new HashMap<>();
+
+        for (CampusNode node : adjList.keySet()) {
+            distances.put(node, Integer.MAX_VALUE);
+            predecessors.put(node, null);
+        }
+
+        // Set the start distance to 0
+        distances.put(start, 0);
+
+        int vertexCount = adjList.size();
+
+        // Relax all passable edges (V - 1) times
+        for (int i = 0; i < vertexCount - 1; i++) {
+            for (Map.Entry<CampusNode, List<RouteEdge>> entry : adjList.entrySet()) {
+                CampusNode u = entry.getKey();
+                int distU = distances.get(u);
+
+                // Skip unreachable nodes to prevent integer overflow on distU + transitCost
+                if (distU == Integer.MAX_VALUE) {
+                    continue;
+                }
+
+                for (RouteEdge edge : entry.getValue()) {
+                    // Skip inactive destination nodes or impassable edges
+                    if (!edge.isPassable()) {
+                        continue;
+                    }
+
+                    CampusNode v = edge.getDestination();
+                    int newDistance = distU + edge.getTransitCost();
+
+                    if (newDistance < distances.get(v)) {
+                        distances.put(v, newDistance);
+                        predecessors.put(v, u);
+                    }
+                }
+            }
+        }
+
+        // V-th pass: Check for negative-weight cycles
+        for (Map.Entry<CampusNode, List<RouteEdge>> entry : adjList.entrySet()) {
+            CampusNode u = entry.getKey();
+            int distU = distances.get(u);
+
+            if (distU == Integer.MAX_VALUE) {
+                continue;
+            }
+
+            for (RouteEdge edge : entry.getValue()) {
+                if (!edge.isPassable()) {
+                    continue;
+                }
+
+                CampusNode v = edge.getDestination();
+                if (distU + edge.getTransitCost() < distances.get(v)) {
+                    throw new IllegalStateException("Negative-weight cycle detected in campus network.");
                 }
             }
         }
@@ -153,7 +243,7 @@ public class CampusGraph {
     }
 
     /**
-     * Wrapper class for the PriorityQueue to sort nodes by their tentative distance.
+     * Wrapper class for the PriorityQueue to sort nodes by their distance.
      * Implements Comparable for the Min-Heap.
      */
     private static class NodeDistance implements Comparable<NodeDistance> {
